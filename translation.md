@@ -51,6 +51,7 @@ Launch them ALL in a SINGLE message so they run simultaneously.
     - `public/flag/norway-flag.png`
     - `public/flag/uk-flag.png`
   - Layout: `[NO + norway flag] / [EN + UK flag]` (images loaded from `/flag/...` in public)
+  - If the flag assets are not available in the target repo, fall back to text-only buttons `[NO] / [EN]` while keeping the same active/inactive styling and click behavior.
   - Highlight active language with lighter accent text color
   - Must appear in both desktop topbar and mobile sidebar
 

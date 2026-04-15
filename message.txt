@@ -1,0 +1,38 @@
+Fix all text readability across the entire site for accessibility and older users:
+
+1. **Font family**: Replace all `font-mono` (monospace) on UI text (nav items, labels, 
+   badges, buttons, form fields) with `font-body` (sans-serif). Monospace is only 
+   acceptable for code snippets or license numbers.
+
+2. **Font size**: No text smaller than `text-sm` (14px). Replace all `text-xs`, 
+   `text-[10px]`, `text-[9px]`, `text-[8px]` with `text-sm` minimum. Subtitles 
+   and descriptions should be `text-base` (16px) or larger.
+
+3. **Font weight**: All small text must have `font-medium` or `font-semibold`. 
+   No thin/light/normal weight text below 16px. Buttons use `font-bold`.
+
+4. **Letter spacing**: Remove all wide `tracking-[0.2em]`, `tracking-[0.3em]`, 
+   `tracking-[0.5em]`. Use `tracking-normal` or `tracking-wide` maximum.
+
+5. **Uppercase**: Only `h1` and `h2` headings may use `uppercase`. Remove uppercase 
+   from all h3, badges, labels, nav items, buttons, stat labels, and footer text.
+
+6. **Color contrast on dark backgrounds**: Replace `text-subzero` (blue) labels on 
+   dark/image backgrounds with `text-frost/90` (near-white). Blue on dark gray is 
+   unreadable. Keep `text-subzero` only on light backgrounds where it has good contrast.
+
+7. **Opacity minimums**: No text below `text-frost/70` on dark backgrounds. Replace 
+   all `text-frost/30`, `text-frost/40`, `text-frost/50`, `text-frost/60` with 
+   `text-frost/80` minimum. On light backgrounds, `text-muted-foreground` should be 
+   at least 35% lightness (not 45%).
+
+8. **Buttons & links on dark/image backgrounds**: Never use text-only links (e.g. 
+   colored text with no background) on dark or image backgrounds — they disappear. 
+   Use frosted glass style: `bg-frost/20 backdrop-blur-sm text-frost border 
+   border-frost/30 rounded-lg px-6 py-3 font-bold text-sm`. This applies to CTAs, 
+   "Learn More" links, and any interactive text overlaid on images.
+
+9. **Buttons on light backgrounds**: Use `font-body font-bold text-sm` with no 
+   uppercase, no wide tracking. Solid background colors (bg-carbon, bg-subzero).
+
+Apply these rules to every page, component, navbar, footer, and overlay card.

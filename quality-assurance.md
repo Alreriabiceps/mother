@@ -65,13 +65,12 @@ Header checks:
 9. Scroll to the very top — screenshot the header as it transitions to transparent
 10. Check for border flicker during the transition
 11. Hover over dropdown menus — do they stay open long enough to click items?
-12. **Logo & Home:** Header shows client logo image (not only text). Footer repeats logo where designed. First nav item is Home and switches language with i18n (`nav.home`). Mobile drawer shows the same logo at the top linking home.
 
 Navigation & scroll-to-top checks:
-13. Click every link across the site (header nav, footer nav, CTA buttons, service cards, in-page links) — confirm the page scrolls to the top on each route change
-14. Footer links specifically: click every footer link and verify it navigates to the correct route AND scrolls to the top — footer links sometimes fail silently (wrong href, missing route, or scroll not resetting) even when header nav works fine
-15. Mobile nav: open the hamburger menu, tap each link — confirm the sheet closes and the page scrolls to the top after tapping
-16. Verify a global ScrollToTop component (or equivalent) exists inside the router, listening to pathname changes and calling window.scrollTo(0, 0) — this is what drives all of the above; if it's missing, none of the navigation sources will reset scroll correctly
+12. Click every link across the site (header nav, footer nav, CTA buttons, service cards, in-page links) — confirm the page scrolls to the top on each route change
+13. Footer links specifically: click every footer link and verify it navigates to the correct route AND scrolls to the top — footer links sometimes fail silently (wrong href, missing route, or scroll not resetting) even when header nav works fine
+14. Mobile nav: open the hamburger menu, tap each link — confirm the sheet closes and the page scrolls to the top after tapping
+15. Verify a global ScrollToTop component (or equivalent) exists inside the router, listening to pathname changes and calling window.scrollTo(0, 0) — this is what drives all of the above; if it's missing, none of the navigation sources will reset scroll correctly
 
 Before navigating to the first page, inject console error capture via browser_evaluate:
 - `window.__consoleErrors = []; const origError = console.error; console.error = (...args) => { window.__consoleErrors.push(args.map(String).join(' ')); origError.apply(console, args); };`
@@ -117,7 +116,7 @@ Give this agent: mobile screenshot findings, overflow detection results, transla
 
 3. Translation Coverage (Norwegian projects only — skip if English-only):
    - Scan for any hardcoded Norwegian text that isn't using the translation system
-   - Check: footer text, header Home label (`nav.home`), header dropdown items, buttons, form fields, validation messages, metadata, alt text
+   - Check: footer text, header dropdown items, buttons, form fields, validation messages, metadata, alt text
    - Verify all sections have translations in both Norwegian and English
    - If services have incorrect/AI-generated Norwegian names, flag them
    - Prompt to use: "Scan the entire website for any missing translations, hardcoded text, untranslated labels, buttons, form fields, validation messages, footer text, header dropdown items, metadata, and alt text. Everything must be translatable in both Norwegian and English."
@@ -136,7 +135,18 @@ Give this agent: mobile screenshot findings, overflow detection results, transla
    - If @tanstack/react-query is unused (no queries in the app), remove QueryClientProvider from App.tsx
    - Prompt to use: "Add a skip-to-content link as the first child of the page (visually hidden, visible on :focus). Fix all img elements with alt='' to use descriptive, translated alt text. Add a React ErrorBoundary in App.tsx that shows a branded error fallback. If no react-query queries exist, remove QueryClientProvider from App.tsx. Add focus trapping to the mobile menu."
 
-6. Per-Page SEO (Tab Titles & Meta):
+6. Custom-Styled Form Selects (replace default/Radix dropdowns):
+   - If any form has a `<select>` element or a Radix/shadcn `<Select>` component that uses default browser styling or unstyled Radix primitives, replace it with a custom-built dropdown.
+   - **Do NOT use Radix UI, shadcn Select, or native `<select>`** — build it with plain React state (`useState` for open/close, `useRef` + click-outside listener for dismissal).
+   - **Styling must match the form's existing input fields** — same border, background, padding, font size, focus ring, and icon placement. It should look like a sibling of the text inputs, not a foreign element.
+   - Structure: a trigger button (with a left icon matching the field's context and a chevron-down on the right that rotates on open), and an absolutely-positioned dropdown panel below.
+   - **Dropdown items must have a staggered reveal animation** — each option slides in from left to right with a small stagger delay (e.g. 40ms per item). Use whatever animation library the project already uses (Framer Motion, GSAP, CSS transitions). The panel itself should fade + slide in from top.
+   - **Active/selected state**: the currently selected option should have a distinct background and text color (e.g. light brand tint + brand text color).
+   - **Hover state**: options should highlight on hover with a subtle background change.
+   - All labels, placeholders, and option text must use the translation system if one exists.
+   - Prompt to use: "Replace all default-styled or Radix/shadcn select dropdowns in forms with a custom-built dropdown. Use plain React state for open/close and a click-outside ref for dismissal — no Radix. Match the styling of the existing form inputs (same border, bg, padding, focus ring, icon placement). Add a staggered left-to-right reveal animation on the dropdown options using the project's animation library. Selected option should have a distinct active style. All text must be translated."
+
+7. Per-Page SEO (Tab Titles & Meta):
    - Every page/route must have its own `<title>` that updates on navigation
    - Format: "Page Name — Brand Name" (e.g. "Om oss — Atris AS" / "About us — Atris AS")
    - Every page must also set a relevant `<meta name="description">` tag
@@ -165,6 +175,8 @@ Give this agent: desktop screenshots, header transition screenshots, overlay opa
 
 2. Animations:
    - Fix jarring effects where content appears before the animation plays
+   - **DO NOT touch GSAP, Lenis Scroll, or Locomotive Scroll** — if the project uses any of these libraries for scroll animations or smooth scrolling, leave their configuration, triggers, timelines, and scroll behavior completely untouched. These are intentionally tuned and easily broken by well-meaning "fixes."
+   - **Lenis overlay rule** (apply when the project uses Lenis smooth scroll): Always add `data-lenis-prevent` to any fixed overlay container (modals, drawers, lightboxes, sheets). Pair it with `useLockScroll()` from `src/hooks/use-lock-scroll.ts` which calls `lenis.stop()` + `body overflow hidden`. Lenis checks `data-lenis-prevent` before its stopped state, so native scroll works inside overlays while the page stays locked.
    - Prompt to use if broken: "The global animations are causing a jarring effect where you see the content appear first, then the animation plays."
 
 3. Hero & Banner Image Filters:
@@ -182,7 +194,6 @@ Give this agent: desktop screenshots, header transition screenshots, overlay opa
    - Prompt to use: "Hide the top nav bar on mobile, move this info into the bottom of the extended hamburger menu instead"
 
 6. Header Dropdown Behavior:
-   - Dropdown panel must use real Tailwind/CSS shadows and borders — no undefined utility class names (avoids “flat” or broken styling in production)
    - If visual audit found dropdowns closing prematurely, fix hover behavior
    - Dropdown should open on hover (onMouseEnter/onMouseLeave), not click — use a controlled open state with a ~150ms delay on mouse leave to prevent flicker when moving between the trigger and the content
    - Dropdown must have modal={false} (Radix/shadcn default can be modal={true}) so it does NOT add overflow: hidden + padding-right to the body — this causes a visible layout shift/gutter next to the scrollbar when the dropdown opens
@@ -195,9 +206,23 @@ Give this agent: desktop screenshots, header transition screenshots, overlay opa
    - Keep existing translation keys intact
    - Prompt to use: "The 404 page uses plain styling that doesn't match the brand. Restyle it with the site's dark theme, accent-colored gradient heading, display font, and include Header and Footer components so users can navigate back. Keep all translations intact."
 
+8. Text Readability & Accessibility (apply universally — no visual audit needed):
+   - **Font family**: Replace all monospace fonts on UI text (nav items, labels, badges, buttons, form fields) with the project's sans-serif body font. Monospace is only acceptable for code snippets or license/reference numbers.
+   - **Font size**: No text smaller than `text-sm` (14px). Replace all `text-xs` and any custom size below 14px (`text-[8px]` through `text-[13px]`, `text-[0.8125rem]`, etc.) with `text-sm` minimum. Subtitles and descriptions should be `text-base` (16px) or larger.
+   - **Font weight**: All text below 16px must have `font-medium` or `font-semibold`. No thin/light/normal weight text below 16px. Buttons use `font-bold`.
+   - **Letter spacing**: Remove all wide letter-spacing above `tracking-wide`. Replace any `tracking-[0.12em]`+ values and `tracking-widest` with `tracking-normal` or `tracking-wide` maximum.
+   - **Uppercase**: Only `h1` and `h2` headings may use `uppercase`. Remove it from all h3s, badges, labels, kickers, nav items, buttons, stat labels, form labels, and footer text.
+   - **Color contrast on dark backgrounds**: Never use the project's brand/accent color for text on dark or image backgrounds — it lacks contrast. Replace with near-white (`text-white/90` or equivalent). Keep brand-colored text only on light backgrounds where it has sufficient contrast.
+   - **Opacity minimums on dark backgrounds**: No text below 70% opacity on dark backgrounds. Replace all `text-white/30` through `text-white/60` (and equivalents) with `text-white/80` minimum. On light backgrounds, ensure `--muted-foreground` has a lightness value of 35% or lower (not 45%+).
+   - **Buttons & links on dark/image backgrounds**: Never use text-only links (colored text with no background) on dark or image backgrounds — they disappear. Use frosted glass style: `bg-white/20 backdrop-blur-sm text-white border border-white/30 rounded-lg px-6 py-3 font-bold text-sm`. This applies to CTAs, "Learn More" links, ghost buttons, and any interactive text overlaid on images or dark sections.
+   - **Buttons on light backgrounds**: Use the project's body font with `font-bold text-sm`. No uppercase, no wide tracking. Use solid background colors for primary actions.
+   - **Redundant kicker/badge labels**: If a kicker or badge label directly above a heading repeats the same text as that heading (or is a near-duplicate), remove the kicker text and keep only the index number and dot separator. The heading already communicates the section name — the kicker should provide context, not echo it. If the kicker has a unique value (e.g. a category name different from the heading), keep it.
+   - **Scope**: Apply to every page, component, layout, navbar, footer, banner, overlay card, and form. Leave third-party UI library primitives (e.g. shadcn/ui internals) untouched.
+   - Prompt to use: "Fix all text readability across the entire site for accessibility and older users. No text below text-sm (14px). All small text must be font-medium or heavier. Buttons use font-bold. Remove all wide tracking above tracking-wide. Only h1/h2 may use uppercase. On dark backgrounds: no text below 70% opacity, no brand-colored text (use near-white), ghost buttons must use frosted glass style. On light backgrounds: muted-foreground lightness must be 35% or lower. Remove redundant kicker labels that duplicate their heading."
+
 IMPORTANT for this sub-agent:
 - READ each file before modifying
-- Focus on header, hero, layout, and animation-related components
+- Focus on header, hero, layout, animation-related components, and text readability
 - Use the screenshot findings — don't guess, fix what was actually seen
 
 **Sub-agent 3 — Assets & Polish:**
